@@ -147,7 +147,7 @@ public final class GetTermuxUi {
         int a = glassAlpha();
 
         View bar = mActivity.findViewById(com.termux.R.id.gt_top_bar);
-        if (bar != null) bar.setBackground(gradient(withAlpha(bgStart(), a), withAlpha(bgEnd(), a), 20, stroke, GradientDrawable.Orientation.LEFT_RIGHT));
+        if (bar != null) bar.setBackground(gradient(withAlpha(bgStart(), a), withAlpha(bgEnd(), a), 16, stroke, GradientDrawable.Orientation.LEFT_RIGHT));
 
         View frame = mActivity.findViewById(com.termux.R.id.drawer_layout);
         if (frame != null) frame.setBackground(solid(withAlpha(bgEnd(), a), 18, stroke));
@@ -162,7 +162,7 @@ public final class GetTermuxUi {
             com.termux.R.id.gt_theme_button, com.termux.R.id.gt_float_button, com.termux.R.id.gt_keys_button};
         for (int id : chipIds) {
             View v = mActivity.findViewById(id);
-            if (v != null) v.setBackground(solid(withAlpha(bgStart(), 0xDD), 12, withAlpha(accent(), 0x66)));
+            if (v != null) v.setBackground(solid(withAlpha(bgStart(), 0xDD), 10, withAlpha(accent(), 0x66)));
         }
     }
 
