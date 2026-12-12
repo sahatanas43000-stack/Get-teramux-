@@ -285,8 +285,9 @@ public final class TermuxFloatService extends Service implements ServiceConnecti
         bar.setPadding(dp(6), dp(4), dp(6), dp(4));
         bar.setOnTouchListener(new DragListener());
 
-        TextView ring = text("◉", 18, mAccent, true);
-        bar.addView(ring);
+        android.widget.ImageView logo = new android.widget.ImageView(this);
+        logo.setImageResource(com.termux.R.drawable.ic_gt_logo);
+        bar.addView(logo, new LinearLayout.LayoutParams(dp(26), dp(26)));
         TextView title = text("GET TERMUX", 13, 0xFFEAF2FF, true);
         title.setSingleLine(true);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
