@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="gt_bg">#060B16</color>
+    <color name="gt_surface">#0E1A33</color>
+    <color name="gt_surface_alt">#14264A</color>
+    <color name="gt_stroke">#3A7BD5</color>
+    <color name="gt_text">#EAF2FF</color>
+    <color name="gt_text_dim">#9DB2D6</color>
+    <color name="gt_accent">#5CB8FF</color>
+    <color name="gt_key_active">#33406FA8</color>
 </resources>

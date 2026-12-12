@@ -251,6 +251,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
         setToggleKeyboardView();
 
+        com.termux.app.ui.GetTermuxUi.setup(this);
+
         registerForContextMenu(mTerminalView);
 
         FileReceiverActivity.updateFileReceiverActivityComponentsState(this);
@@ -965,7 +967,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         }
     }
 
-    private void reloadActivityStyling(boolean recreateActivity) {
+    public void reloadActivityStyling(boolean recreateActivity) {
         if (mProperties != null) {
             reloadProperties();
 
