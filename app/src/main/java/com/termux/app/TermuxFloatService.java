@@ -74,6 +74,7 @@ public final class TermuxFloatService extends Service implements ServiceConnecti
     private boolean mCollapsed = false;
     private int mExpandedHeight;
     private int mAlphaStep = 0;
+    private boolean mWantIme = false;
     private int mAccent;
     private int mBgStart;
     private int mBgEnd;
@@ -269,6 +270,7 @@ public final class TermuxFloatService extends Service implements ServiceConnecti
         mRoot.setPadding(dp(4), dp(4), dp(4), dp(4));
         mRoot.setOnTouchListener((v, ev) -> {
             if (ev.getAction() == MotionEvent.ACTION_OUTSIDE) {
+                mWantIme = false;
                 setWindowFocusable(false);
                 InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                 if (imm != null) imm.hideSoftInputFromWindow(mRoot.getWindowToken(), 0);
@@ -350,6 +352,7 @@ public final class TermuxFloatService extends Service implements ServiceConnecti
         mParams.y = dp(100);
         mParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
         mWm.addView(mRoot, mParams);
+        mRoot.getViewTreeObserver().addOnWindowFocusChangeListener(hasFocus -> { if (hasFocus) showIme(); });
     }
 
     private void updateWindow() {
@@ -359,16 +362,30 @@ public final class TermuxFloatService extends Service implements ServiceConnecti
 
     private void setWindowFocusable(boolean focusable) {
         if (mParams == null) return;
-        if (focusable) mParams.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
-        else mParams.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        if (focusable) {
+            mParams.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+            mParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE;
+        } else {
+            mParams.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+            mParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED;
+        }
         updateWindow();
     }
 
-    private void focusInput() {
-        setWindowFocusable(true);
+    private void showIme() {
+        if (mTerminalView == null || !mWantIme) return;
         mTerminalView.requestFocus();
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (imm != null) imm.showSoftInput(mTerminalView, InputMethodManager.SHOW_IMPLICIT);
+        if (imm != null) imm.showSoftInput(mTerminalView, InputMethodManager.SHOW_FORCED);
+    }
+
+    private void focusInput() {
+        mWantIme = true;
+        setWindowFocusable(true);
+        // The window only gets input focus a moment after it becomes focusable, so retry a few times.
+        mHandler.postDelayed(this::showIme, 80);
+        mHandler.postDelayed(this::showIme, 250);
+        mHandler.postDelayed(this::showIme, 600);
     }
 
     private void sendKey(int keyCode) {
