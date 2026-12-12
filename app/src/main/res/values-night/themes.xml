@@ -27,7 +27,7 @@
 
         <!-- Left drawer. -->
         <item name="buttonBarButtonStyle">@style/TermuxActivity.Drawer.ButtonBarStyle.Dark</item>
-        <item name="termuxActivityDrawerBackground">@color/gt_surface</item>
+        <item name="termuxActivityDrawerBackground">@drawable/gt_drawer_bg</item>
         <item name="termuxActivityDrawerImageTint">@color/white</item>
 
         <!-- Extra keys colors. -->

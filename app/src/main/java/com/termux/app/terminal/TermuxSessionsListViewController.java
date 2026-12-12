@@ -57,7 +57,7 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
             return sessionRowView;
         }
 
-        boolean shouldEnableDarkTheme = ThemeUtils.shouldEnableDarkTheme(mActivity, NightMode.getAppNightMode().getName());
+        boolean shouldEnableDarkTheme = true; // Get Termux glass UI is always dark
 
         if (shouldEnableDarkTheme) {
             sessionTitleView.setBackground(

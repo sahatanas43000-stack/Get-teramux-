@@ -35,9 +35,9 @@
         <item name="android:windowAllowEnterTransitionOverlap">true</item>
 
         <!-- Left drawer. -->
-        <item name="buttonBarButtonStyle">@style/TermuxActivity.Drawer.ButtonBarStyle.Light</item>
-        <item name="termuxActivityDrawerBackground">@color/gt_drawer_light</item>
-        <item name="termuxActivityDrawerImageTint">@color/black</item>
+        <item name="buttonBarButtonStyle">@style/TermuxActivity.Drawer.ButtonBarStyle.Dark</item>
+        <item name="termuxActivityDrawerBackground">@drawable/gt_drawer_bg</item>
+        <item name="termuxActivityDrawerImageTint">@color/white</item>
 
         <!-- Extra keys colors. -->
         <item name="extraKeysButtonTextColor">@color/gt_text</item>
