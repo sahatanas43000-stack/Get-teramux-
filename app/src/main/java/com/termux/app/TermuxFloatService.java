@@ -311,7 +311,6 @@ public final class TermuxFloatService extends Service implements ServiceConnecti
 
         mTerminalView = new TerminalView(this, null);
         mTerminalView.setTerminalViewClient(mViewClient);
-        mTerminalView.setTypeface(Typeface.MONOSPACE);
         mTerminalView.setTextSize(Math.round(10 * getResources().getDisplayMetrics().density));
         mTerminalView.setBackground(solid(0xFF000000, 12, withAlpha(mAccent, 0x44)));
         LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
