@@ -101,11 +101,50 @@ public final class GetTermuxUi {
         mGlass = Math.max(20, Math.min(100, mPrefs.getInt(KEY_GLASS, 86)));
     }
 
+    private static boolean sWakeLockRequested = false;
+
     /** Wire the top bar and drawer buttons of activity_termux.xml and apply the saved theme. */
     public static void setup(TermuxActivity activity) {
         GetTermuxUi ui = new GetTermuxUi(activity);
         ui.bind();
         ui.applyTheme();
+        ui.keepAlive();
+    }
+
+    /** Saved theme colours {accent, background start, background end} for other windows (float). */
+    public static int[] themeColors(Context context) {
+        SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        int t = Math.max(0, Math.min(THEMES.length - 1, p.getInt(KEY_THEME, 0)));
+        return new int[] {(Integer) THEMES[t][1], (Integer) THEMES[t][3], (Integer) THEMES[t][4]};
+    }
+
+    /** Ask once to be exempt from battery optimisation and hold the wake lock so sessions are not killed. */
+    private void keepAlive() {
+        try {
+            if (!sWakeLockRequested) {
+                sWakeLockRequested = true;
+                Intent wake = new Intent(mActivity, com.termux.app.TermuxService.class)
+                    .setAction(TermuxConstants.TERMUX_APP.TERMUX_SERVICE.ACTION_WAKE_LOCK);
+                mActivity.startService(wake);
+            }
+            if (Build.VERSION.SDK_INT >= 23 && !mPrefs.getBoolean("asked_battery", false)) {
+                android.os.PowerManager pm = (android.os.PowerManager) mActivity.getSystemService(Context.POWER_SERVICE);
+                if (pm != null && !pm.isIgnoringBatteryOptimizations(mActivity.getPackageName())) {
+                    mPrefs.edit().putBoolean("asked_battery", true).apply();
+                    new AlertDialog.Builder(mActivity, com.termux.R.style.TermuxAlertDialogStyle)
+                        .setTitle("Keep Get Termux running")
+                        .setMessage("Allow Get Termux to ignore battery optimisation so the terminal is not closed when the app is in the background.")
+                        .setPositiveButton("Allow", (dlg, w) -> {
+                            try {
+                                mActivity.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                    android.net.Uri.parse("package:" + mActivity.getPackageName())));
+                            } catch (Exception ignored) { }
+                        })
+                        .setNegativeButton("Later", null)
+                        .show();
+                }
+            }
+        } catch (Exception ignored) { }
     }
 
     private void click(int id, View.OnClickListener l) {
@@ -127,12 +166,23 @@ public final class GetTermuxUi {
     }
 
     private void openFloat() {
-        Intent i = mActivity.getPackageManager().getLaunchIntentForPackage("com.termux.window");
-        if (i != null) {
-            mActivity.startActivity(i);
-        } else {
-            Toast.makeText(mActivity, "Float needs the Termux:Float app installed", Toast.LENGTH_LONG).show();
+        if (com.termux.app.TermuxFloatService.sRunning) {
+            mActivity.stopService(new Intent(mActivity, com.termux.app.TermuxFloatService.class));
+            return;
         }
+        if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(mActivity)) {
+            Toast.makeText(mActivity, "Allow \"Display over other apps\" for Get Termux, then tap Float again", Toast.LENGTH_LONG).show();
+            try {
+                mActivity.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:" + mActivity.getPackageName())));
+            } catch (Exception ignored) { }
+            return;
+        }
+        Intent i = new Intent(mActivity, com.termux.app.TermuxFloatService.class);
+        if (Build.VERSION.SDK_INT >= 26) mActivity.startForegroundService(i);
+        else mActivity.startService(i);
+        // Send the app to the background so the floating window is visible on the home screen.
+        mActivity.moveTaskToBack(true);
     }
 
     // ---------------------------------------------------------------- theming
