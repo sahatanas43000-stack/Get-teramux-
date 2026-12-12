@@ -314,6 +314,9 @@ public final class TermuxFloatService extends Service implements ServiceConnecti
 
         mTerminalView = new TerminalView(this, null);
         mTerminalView.setTerminalViewClient(mViewClient);
+        // Without these the view can never take input focus, so the keyboard never attaches.
+        mTerminalView.setFocusable(true);
+        mTerminalView.setFocusableInTouchMode(true);
         mTerminalView.setTextSize(Math.round(10 * getResources().getDisplayMetrics().density));
         mTerminalView.setBackground(solid(0xFF000000, 12, withAlpha(mAccent, 0x44)));
         LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -375,6 +378,7 @@ public final class TermuxFloatService extends Service implements ServiceConnecti
 
     private void showIme() {
         if (mTerminalView == null || !mWantIme) return;
+        mTerminalView.requestFocusFromTouch();
         mTerminalView.requestFocus();
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) imm.showSoftInput(mTerminalView, InputMethodManager.SHOW_FORCED);
